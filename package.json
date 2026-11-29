@@ -13,12 +13,12 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@capacitor/android": "8.6.2",
+    "@capacitor/android": "8.6.3",
     "@capacitor/app": "8.1.2",
-    "@capacitor/core": "8.6.2"
+    "@capacitor/core": "8.6.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.2",
+    "@capacitor/cli": "8.6.3",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",
     "eslint": "10.15.0",
