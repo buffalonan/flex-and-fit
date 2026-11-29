@@ -48,13 +48,13 @@ jobs:
           echo "::warning::Not reviewed. Add the CLAUDE_CODE_OAUTH_TOKEN repo secret to turn on Claude reviews."
           echo "### Not reviewed: the CLAUDE_CODE_OAUTH_TOKEN secret is missing, so Claude didn't look at this PR." >> "$GITHUB_STEP_SUMMARY"
       # A comment event starts on main, so check out the PR's code explicitly.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_TOKEN == 'true'
         with:
           fetch-depth: 1
           ref: ${{ github.event_name == 'issue_comment' && format('refs/pull/{0}/head', github.event.issue.number) || '' }}
       # Review rules come from the base branch, so a PR can't rewrite its own review instructions.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_TOKEN == 'true'
         with:
           ref: ${{ github.event.pull_request.base.sha || github.event.repository.default_branch }}
@@ -144,7 +144,7 @@ jobs:
       - name: "NOT ANSWERED: CLAUDE_CODE_OAUTH_TOKEN secret is missing"
         if: env.HAS_TOKEN != 'true'
         run: echo "::warning::Not answered. Add the CLAUDE_CODE_OAUTH_TOKEN repo secret to turn on @claude."
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_TOKEN == 'true'
         with:
           fetch-depth: 1
