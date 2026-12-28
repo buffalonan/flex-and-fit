@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A Capacitor major needs changes in android/ too (cap migrate), so it's done by hand in its own PR.
+    ignore:
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-tools:
         patterns: ["*"]
