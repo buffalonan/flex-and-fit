@@ -7,16 +7,25 @@ test("the app opens, has no server set until you type one, and saves a session o
   expect(device, "no emulator found by adb").toBeTruthy();
   try {
     // A freshly booted emulator can still have its screen off or locked; then the WebView has no size and
-    // nothing in it counts as visible. Wake and unlock it first.
-    await device.shell("input keyevent KEYCODE_WAKEUP");
-    await device.shell("wm dismiss-keyguard");
-    await device.shell(`am start -W -n ${PKG}/.MainActivity`);
+    // nothing in it counts as visible. Wake and unlock it, and bring the app to the front.
+    const mostrar = async () => {
+      await device.shell("input keyevent KEYCODE_WAKEUP");
+      await device.shell("wm dismiss-keyguard");
+      await device.shell(`am start -W -n ${PKG}/.MainActivity`);
+    };
+    await mostrar();
     // Debug builds let Playwright drive the app's WebView like a browser tab.
     const page = await (await device.webView({ pkg: PKG }, { timeout: 60_000 })).page();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
 
-    await expect.poll(() => page.evaluate(() => window.innerWidth), { message: "the WebView has no size (screen off?)", timeout: 30_000 }).toBeGreaterThan(0);
+    // Android may still be starting after "boot completed" and cover or lock the app again, so doing it once isn't enough.
+    await expect(async () => {
+      if (await page.evaluate(() => window.innerWidth) > 0) return;
+      await mostrar();
+      const foco = String(await device.shell("dumpsys window | grep -E 'mCurrentFocus|mDreamingLockscreen'")).trim();
+      expect(await page.evaluate(() => window.innerWidth), `the WebView has no size (screen off?)\n${foco}`).toBeGreaterThan(0);
+    }).toPass({ timeout: 60_000, intervals: [1000, 2000, 5000] });
     await expect(page.locator("#entrenos")).toBeVisible({ timeout: 30_000 });
     await expect(page.locator("#listaFuerza .wcard")).toHaveCount(5);
     await expect(page.locator("#listaPlantillas .wcard")).toHaveCount(3);
