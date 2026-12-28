@@ -62,11 +62,11 @@ test("the cues follow the steps: 'pronto' 3 s before a long step ends, 'acaba' a
 test("in the browser the player plays harp notes and vibrates, and stays quiet while paused", async ({ page }) => {
   await abrirApp(page);
   await page.click('#hoyCard [data-abrir="F1"]');
+  // Stop the clock before the session starts, a minute ahead so a slow page load can't have passed it: from here time
+  // moves only with fastForward, so a slow machine can't reach the next cue while a check waits.
+  await page.clock.pauseAt(new Date(MIERCOLES.getTime() + 60000));
   await page.click("#detEmpezar");
   await expect(page.locator("#repSerie")).toHaveText("Prepárate");
-  // Stop the clock: from here time moves only with fastForward, so a slow machine can't reach the next cue
-  // while a check waits.
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50));
   expect(await vib(page)).toEqual([]);
 
   // 10 s to get ready: a soft falling pair 3 s before the end, then the breathing starts with a rising arpeggio
