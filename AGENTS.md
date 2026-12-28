@@ -17,7 +17,7 @@ App personal de Ferran para apuntar sus entrenos de gimnasio y sus sesiones de f
 - **Releases:** APK en GitHub Releases (`app-v1.<run>`, `flex-and-fit.apk`); imagen en ghcr.io (paquete público); demo sin datos en GitHub Pages (`buffalonan.github.io/flex-and-fit`).
 - **Copias de seguridad:**
   - El servidor escribe cada día `flexfit-AAAA-MM-DD.db` y guarda 30, en una carpeta de copias de Documents del Mac.
-  - `update.sh` las sube a Google Drive, `Backups/Fitness`, y guarda 30 allí (hoy con Google Drive para escritorio; pasa a rclone con el PR #47).
+  - `update.sh` las sube a Google Drive, `Backups/Fitness`, y guarda 30 allí (con rclone desde el 2026-11-27).
   - Desde el móvil, opcional: copia de todo el historial en la carpeta oculta de la app en su Google Drive (`flex-and-fit-copia.json`).
   - Comprobación de restauración: `server/check-backup.js <copia.db>` abre la copia en solo lectura y comprueba que
     SQLite la ve íntegra, que tiene registros y que sus datos son JSON. `update.sh` la ejecuta con la imagen de la app
@@ -73,13 +73,13 @@ Funciona y está en uso (2026-11-27):
 - Actualizaciones de la app desde GitHub (abre el APK en el navegador). Play Protect ya no avisa desde el PR #32. Idiomas es/en/de/ca.
 - La sesión borrada el 2026-11-25 y las demás están rescatadas y se ven bien en la app.
 - Copia del móvil en Google Drive: conectada y funcionando desde el 2026-11-27.
-- Copias diarias del Mac a Drive: funcionando desde el 2026-11-27, con Google Drive para escritorio (File Provider activado en macOS).
+- Copias diarias del Mac a Drive: funcionando desde el 2026-11-27, con rclone (#47).
+- Vídeos de YouTube por ejercicio (#46): funcionan en el S23 (Ferran, 2026-11-28).
 
 No hecho o sin verificar:
 - Carga de entrenamiento y HRV: no están en Health Connect.
 - Fase 4 de la hoja de ruta (gráficas de progreso por ejercicio) a medias: hay progresión en el detalle de la sesión, no gráficas propias.
-- PR #46 abierto (vídeos de YouTube por ejercicio): no probado en el S23.
-- PR #47 abierto (copias del Mac a Drive con rclone).
+- Capacitor sigue en la 8; la 9 está sin hacer (ver Pendiente).
 
 ## Decisiones
 
@@ -102,11 +102,13 @@ No hecho o sin verificar:
 - 2026-11-27: sesiones de flexibilidad de 30 min como mínimo, con la duración calculada a partir de los pasos (Ferran).
 - 2026-11-27: las copias del Mac suben a Drive con rclone, como las de otros proyectos del Mac (Ferran; PR #47). Si no hay remoto de rclone, usa Google Drive para escritorio; nunca los dos, para no duplicar archivos.
 - 2026-11-27: vídeos de YouTube solo incrustados (youtube-nocookie), de PureGym, Nuffield Health y Onnit; nunca descargados, porque las condiciones de YouTube no lo permiten (PR #46).
+- 2026-12-28: Dependabot ya no propone versiones mayores de Capacitor. Con Capacitor 9 el APK no compila sin cambiar `android/`, así que esa migración va en su propio PR, a mano.
+- 2026-12-28: `overrides` de `tar` y `domutils` en `package.json`, porque `@capacitor/cli` 8 y `eslint-plugin-html` piden versiones con vulnerabilidades. Se quitan cuando esos paquetes pidan ya versiones corregidas.
 
 ## Pendiente
 
-- PR #46 (vídeos): probar en el S23. Riesgo: el error 153 de YouTube dentro del WebView de Android; queda el enlace "Abrir en YouTube".
-- PR #47 (rclone): el remoto de rclone usa el client ID compartido de rclone, que dejará de funcionar en 2026. Hace falta un client ID propio, y afecta también a las copias de otros proyectos del Mac.
+- Capacitor 9 ([guía](https://capacitorjs.com/docs/updating/9-0)): `npx cap migrate`, Android Gradle Plugin 9, Gradle 9, Android mínimo 8 (API 26) y API 37 de destino. Ojo: pide el permiso `ACCESS_LOCAL_NETWORK` para hablar con el Mac por la wifi. Probar en el S23.
+- rclone (#47): el remoto de rclone usa el client ID compartido de rclone, que dejará de funcionar en 2026. Hace falta un client ID propio, y afecta también a las copias de otros proyectos del Mac.
 - Límite conocido: todos los pesos corporales están en un solo registro (`ajustes/peso`). Dos dispositivos sin sincronizar pueden pisarse las entradas a mano. Si pasa, hay que pasar a un registro por día.
 - Ideas aprobadas sin hacer (doc de ideas de COROS): carga propia (sRPE × min, 7 días frente a 4 semanas) y recuperación por músculo.
 
@@ -118,3 +120,4 @@ No hecho o sin verificar:
 - 2026-11-25: maniquí 3D (#20). Peso a las series siguientes y kg negativos (#19). Reloj por Health Connect (#21, #31). Sesión en curso recuperable (#25). Detalle de la sesión en el historial (#26). Actualizaciones en la app (#27) y arreglo de Play Protect (#32). Idiomas (#28). Récords, subida, series por músculo y esfuerzo (#29). Peso corporal (#30). Editar sesiones (#34, #36). Cardio (#35). Guía de revisión de Claude (#22).
 - 2026-11-26: botón ± para kg negativos (#37). Confirmación y papelera al borrar (#38). Cardio en flexibilidad (#39). Estiramientos de un minuto seguido (#40).
 - 2026-11-27: sesiones de 30 min (#43). Avisos de arpa, pantalla encendida, solo vertical (#41). Figuras del puente y la pinza corregidas (#45). Copia del historial en Drive desde el móvil (#44). Copias diarias del Mac a Drive (#42). Este AGENTS.md en español con su anexo técnico.
+- 2026-12-28: arreglados los checks que fallaban en los PR de Dependabot y en la revisión semanal de seguridad: paquetes con vulnerabilidades, tests que dependían de la velocidad de la máquina y Capacitor 9 fuera del grupo automático.

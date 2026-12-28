@@ -20,6 +20,9 @@ async function abrirApp(page, time = MIERCOLES, { webgl = false } = {}) {
   }
   await page.goto("/");
 }
+// Stops the app's clock a minute after the page opened: from here time moves only with fastForward, so a countdown can be
+// checked to the second however slow the machine is. Call it before the countdown starts.
+const pararReloj = (page) => page.clock.pauseAt(new Date(MIERCOLES.getTime() + 60000));
 const fill = (page, sel) => page.locator(sel).evaluate((el) => el.getAttribute("fill"));
 
 test("the list shows today's routine, the six phases and the gym workouts", async ({ page }) => {
@@ -108,6 +111,7 @@ test("the plan's start date decides today's routine, and Sunday is the gentle on
 test("the stretching player times each stretch, changes side, pauses, and logs the session", async ({ page }) => {
   await abrirApp(page);
   await page.click('#hoyCard [data-abrir="F1"]');
+  await pararReloj(page);
   await page.click("#detEmpezar");
   await expect(page.locator("#reproductor")).toBeVisible();
   await expect(page.locator(".tabs")).toBeHidden();
@@ -158,6 +162,7 @@ test("the gym logger fills in last time's numbers and starts the rest timer", as
   const kg = page.locator('#regFilas tr >> nth=0 >> input[data-c="kg"]');
   await expect(kg).toHaveValue("40");
   await kg.fill("42.5");
+  await pararReloj(page);
   await page.click('[data-ck="0-0"]');
   await expect(page.locator("#regFilas tr").first()).toHaveClass(/done/);
   await expect(page.locator("#regDescanso")).toBeVisible();
@@ -451,7 +456,7 @@ test("the exercise sheet, the player and the set logger show the 3D figure, with
   await abrirApp(page, MIERCOLES, { webgl: true });
   await page.click('#listaFuerza [data-abrir="kb"]');
   await page.locator("#detLista .ej").first().click();
-  await expect(page.locator("#fichaFig canvas")).toBeVisible();
+  await expect(page.locator("#fichaFig canvas")).toBeVisible({ timeout: 30000 }); // software WebGL is slow to start on CI
   await expect(page.locator("#fichaFig svg.fig")).toHaveCount(0);
   const vistas = page.locator("#fichaFig .f3d-vistas button");
   await expect(vistas).toHaveCount(5);
@@ -476,7 +481,7 @@ test("the stretching player shows the 3D figure in its ring, turned by dragging"
   await abrirApp(page, MIERCOLES, { webgl: true });
   await page.click('#hoyCard [data-abrir="F1"]');
   await page.click("#detEmpezar");
-  await expect(page.locator("#repFig canvas")).toBeVisible();
+  await expect(page.locator("#repFig canvas")).toBeVisible({ timeout: 30000 }); // software WebGL is slow to start on CI
   await expect(page.locator("#repFig svg.fig")).toHaveCount(0);
   // The ring has no room for buttons.
   await expect(page.locator("#repFig .f3d-vistas")).toHaveCount(0);
